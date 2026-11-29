@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .engine import analyze_dependencies
 from .models import AIDependency
@@ -53,6 +53,21 @@ class DependencyInput(BaseModel):
             return None
         normalized = value.strip()
         return normalized or None
+
+    @model_validator(mode="after")
+    def validate_fallback_configuration(self):
+        if self.fallback_validated and not self.fallback_provider:
+            raise ValueError(
+                "A fallback provider is required when fallback_validated is true"
+            )
+
+        if (
+            self.fallback_provider
+            and self.fallback_provider.casefold() == self.provider.casefold()
+        ):
+            raise ValueError("Fallback provider must differ from primary provider")
+
+        return self
 
 
 class AnalysisRequest(BaseModel):
