@@ -44,3 +44,32 @@ def test_valid_input_is_normalized_before_analysis():
     response = client.post("/api/analyze", json={"dependencies": [dependency_payload(application="  Support AI  ")]})
     assert response.status_code == 200
     assert response.json()["total_dependencies"] == 1
+
+
+def test_validated_fallback_requires_a_provider():
+    response = client.post(
+        "/api/analyze",
+        json={"dependencies": [dependency_payload(fallback_provider=None)]},
+    )
+    assert response.status_code == 422
+
+
+def test_primary_provider_cannot_be_its_own_fallback_case_insensitively():
+    response = client.post(
+        "/api/analyze",
+        json={"dependencies": [dependency_payload(fallback_provider="pRoViDeR a")]},
+    )
+    assert response.status_code == 422
+
+
+def test_unvalidated_missing_fallback_remains_a_valid_risk_input():
+    response = client.post(
+        "/api/analyze",
+        json={
+            "dependencies": [
+                dependency_payload(fallback_provider=None, fallback_validated=False)
+            ]
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["unvalidated_fallbacks"] == 0
