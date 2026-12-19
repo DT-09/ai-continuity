@@ -74,7 +74,7 @@ import pytest
         ("provider", "", "provider must be a non-empty string"),
         ("criticality", "urgent", "criticality must be one of"),
         ("annual_revenue_exposure", -1, "cannot be negative"),
-        ("annual_revenue_exposure", float("nan"), "must be a number"),
+        ("annual_revenue_exposure", float("nan"), "must be a finite number"),
         ("fallback_provider", "   ", "fallback_provider must be a non-empty string"),
         ("fallback_validated", True, "requires a fallback_provider"),
     ],
@@ -86,7 +86,7 @@ def test_invalid_inventory_records_are_rejected(field, value, message):
 
 def test_criticality_is_case_and_whitespace_insensitive():
     result = analyze_dependencies([dependency(criticality=" CRITICAL ")])
-    assert result.criticality_score if hasattr(result, "criticality_score") else result.continuity_score == 75
+    assert result.continuity_score == 75
 
 
 def test_medium_dependency_without_fallback_does_not_claim_high_risk():
