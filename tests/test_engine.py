@@ -1,4 +1,6 @@
-import pytest\n\nfrom app.engine import analyze_dependencies
+import pytest
+
+from app.engine import analyze_dependencies
 from app.models import AIDependency
 
 
