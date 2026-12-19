@@ -36,7 +36,7 @@ def _validate_dependency(dependency: AIDependency, index: int) -> None:
         )
 
     if dependency.fallback_provider is not None:
-        if not isinstance(dependency.fallback_provider, str) or not dependency.fallback_provider.strip():
+        if (\n            not isinstance(dependency.fallback_provider, str)\n            or not dependency.fallback_provider.strip()\n        ):
             raise ValueError(
                 f"dependency[{index}].fallback_provider must be a non-empty string or None"
             )
