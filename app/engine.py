@@ -1,3 +1,5 @@
+import math
+
 from .models import AIDependency, AnalysisResult, RiskFinding
 
 
@@ -28,7 +30,7 @@ def _validate_dependency(dependency: AIDependency, index: int) -> None:
         raise ValueError(
             f"dependency[{index}].annual_revenue_exposure must be a number"
         )
-    if exposure < 0:
+    if not math.isfinite(exposure) or exposure < 0:
         raise ValueError(
             f"dependency[{index}].annual_revenue_exposure cannot be negative"
         )
