@@ -38,7 +38,7 @@ def test_analyze_endpoint_returns_dependency_findings():
     assert result["total_dependencies"] == 1
     assert result["critical_dependencies"] == 1
     assert any(
-        finding["title"] == "No validated fallback provider"
+        finding["title"] == "No fallback provider configured"
         for finding in result["findings"]
     )
 
