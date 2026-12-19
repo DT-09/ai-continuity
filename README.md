@@ -21,16 +21,15 @@ The useful question is not simply *which model is in use?* It is:
 
 ## The analysis model
 
-The current continuity score starts at 100 and deducts fixed points for selected conditions:
+The current continuity score starts at 100 and deducts fixed points for fallback-readiness conditions:
 
-- Critical dependency without fallback: 25 points.
-- High-criticality dependency without fallback: 15 points.
+- Critical dependency without a configured fallback: 25 points.
+- High-criticality dependency without a configured fallback: 15 points.
 - Configured but unvalidated fallback: 10 points.
-- Annual revenue exposure at or above USD 1,000,000: 5 points.
 
-The score is clamped to the interval [0, 100]. Findings explain the triggered conditions.
+The score is clamped to [0, 100]. Operator-reported annual revenue exposure is surfaced as a separate impact finding; it does **not** change the continuity score. A larger stated business impact is not evidence that a provider is more likely to fail or that a fallback is less ready.
 
-**Interpretation limit:** these weights are an initial heuristic, not statistically calibrated probabilities, a validated resilience measure, a financial-loss estimate or a substitute for business-impact analysis. Revenue exposure is an operator-supplied input, not independently verified. Multiple findings can refer to the same dependency. Treat the score as a triage prompt until it is validated against incident and recovery evidence.
+**Interpretation limit:** these weights are an initial heuristic, not statistically calibrated probabilities, a validated resilience measure, a financial-loss estimate or a substitute for business-impact analysis. Revenue exposure is operator-supplied and not independently verified. Multiple findings can refer to the same dependency. A score of 100 means only that the current rules found no configured fallback-readiness deductions; it does not establish resilience. Treat the score as a triage prompt until validated against incident and recovery evidence.
 
 ## Architecture
 
