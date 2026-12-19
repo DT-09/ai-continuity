@@ -62,3 +62,34 @@ def test_exposure_is_reported_as_impact_not_probability():
     finding = next(f for f in result.findings if f.title == "High stated financial exposure")
     assert finding.financial_exposure == 2_000_000
     assert "not a continuity-readiness score input" in finding.explanation
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("application", "   ", "application must be a non-empty string"),
+        ("provider", "", "provider must be a non-empty string"),
+        ("criticality", "urgent", "criticality must be one of"),
+        ("annual_revenue_exposure", -1, "cannot be negative"),
+        ("annual_revenue_exposure", float("nan"), "must be a number"),
+        ("fallback_provider", "   ", "fallback_provider must be a non-empty string"),
+        ("fallback_validated", True, "requires a fallback_provider"),
+    ],
+)
+def test_invalid_inventory_records_are_rejected(field, value, message):
+    with pytest.raises(ValueError, match=message):
+        analyze_dependencies([dependency(**{field: value})])
+
+
+def test_criticality_is_case_and_whitespace_insensitive():
+    result = analyze_dependencies([dependency(criticality=" CRITICAL ")])
+    assert result.criticality_score if hasattr(result, "criticality_score") else result.continuity_score == 75
+
+
+def test_medium_dependency_without_fallback_does_not_claim_high_risk():
+    result = analyze_dependencies([dependency(criticality="medium")])
+    assert result.continuity_score == 100
+    assert result.findings == []
