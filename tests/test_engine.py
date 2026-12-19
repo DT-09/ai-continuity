@@ -1,4 +1,4 @@
-from app.engine import analyze_dependencies
+import pytest\n\nfrom app.engine import analyze_dependencies
 from app.models import AIDependency
 
 
@@ -73,7 +73,7 @@ import pytest
         ("application", "   ", "application must be a non-empty string"),
         ("provider", "", "provider must be a non-empty string"),
         ("criticality", "urgent", "criticality must be one of"),
-        ("annual_revenue_exposure", -1, "cannot be negative"),
+        ("annual_revenue_exposure", -1, "finite and non-negative"),
         ("annual_revenue_exposure", float("nan"), "must be a finite number"),
         ("fallback_provider", "   ", "fallback_provider must be a non-empty string"),
         ("fallback_validated", True, "requires a fallback_provider"),
